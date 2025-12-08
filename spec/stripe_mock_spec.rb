@@ -73,7 +73,10 @@ describe StripeMock do
   end
 
   describe "Live Testing" do
-    after { StripeMock.instance_variable_set(:@state, 'ready') }
+    after do
+      StripeMock.instance_variable_set(:@state, 'ready')
+      StripeMock.instance_variable_set(:@configuration, nil)
+    end
 
     it "sets the default test strategy" do
       StripeMock.toggle_live(true)
@@ -106,6 +109,46 @@ describe StripeMock do
 
       StripeMock.instance_variable_set(:@state, 'remote')
       expect { StripeMock.toggle_live(true) }.to raise_error(RuntimeError, "You cannot toggle StripeMock live when it has already started.")
+    end
+
+    it "sets api_key via inline argument" do
+      StripeMock.toggle_live(true, api_key: 'sk_test_inline_key')
+      expect(Stripe.api_key).to eq 'sk_test_inline_key'
+    end
+
+    it "sets oauth_access_token via inline argument" do
+      StripeMock.toggle_live(true, oauth_access_token: 'oauth_inline_token')
+      expect(StripeMock.oauth_access_token).to eq 'oauth_inline_token'
+    end
+
+    it "sets api_key via configuration block" do
+      StripeMock.configure do |config|
+        config.api_key = 'sk_test_configured_key'
+      end
+      StripeMock.toggle_live(true)
+      expect(Stripe.api_key).to eq 'sk_test_configured_key'
+    end
+
+    it "sets oauth_access_token via configuration block" do
+      StripeMock.configure do |config|
+        config.oauth_access_token = 'oauth_configured_token'
+      end
+      StripeMock.toggle_live(true)
+      expect(StripeMock.oauth_access_token).to eq 'oauth_configured_token'
+    end
+
+    it "inline argument takes precedence over configuration" do
+      StripeMock.configure do |config|
+        config.api_key = 'sk_test_configured_key'
+        config.oauth_access_token = 'oauth_configured_token'
+      end
+      StripeMock.toggle_live(true, api_key: 'sk_test_override', oauth_access_token: 'oauth_override')
+      expect(Stripe.api_key).to eq 'sk_test_override'
+      expect(StripeMock.oauth_access_token).to eq 'oauth_override'
+    end
+
+    it "returns a Configuration object" do
+      expect(StripeMock.configuration).to be_a StripeMock::Configuration
     end
   end
 
