@@ -25,7 +25,7 @@ jobs:
         ruby: ["3.3", "3.4"]
         gemfile: ["stripe_12", "stripe_13", "stripe_14", "stripe_15"]
     env:
-      BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/${{ matrix.gemfile }}.gemfile
+      BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/${{ matrix.gemfile }}/Gemfile
     steps:
       - uses: actions/checkout@v4
       - name: Set up Ruby ${{ matrix.ruby }}

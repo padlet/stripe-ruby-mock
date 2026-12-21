@@ -1,0 +1,13 @@
+# Gemfile for testing against one Stripe version. The lockfile next to it is
+# named Gemfile.lock so dependency scanners (OSV, Dependabot) find it.
+
+source "https://rubygems.org"
+
+gem "stripe", "13.4.0"
+
+group :test do
+  gem "rake"
+  gem "dotenv"
+end
+
+gemspec path: "../../"
