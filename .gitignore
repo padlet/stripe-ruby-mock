@@ -2,7 +2,7 @@ html/
 pkg/
 .DS_Store
 stripe-mock-server.pid
-Gemfile.lock
+/Gemfile.lock
 stripe-mock-server.log
 .idea
 .ruby-version

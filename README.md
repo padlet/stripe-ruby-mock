@@ -412,7 +412,15 @@ Note: You may need to `ulimit -n 4048` before running the test suite to get all 
 
 ### Dependency updates
 
-When modifications are made to dependencies in addition to the changes to the Gemfile, Gemfile.lock and stripe-ruby-mock.gemspec you must also run `bundle exec appraisal update` to update the gemfiles specific to Stripe version 12 and Stripe version 13.
+Each supported Stripe version has its own Gemfile and Gemfile.lock under `gemfiles/stripe_<version>/`. The lockfiles keep the name `Gemfile.lock` so that dependency scanners such as OSV-Scanner and Dependabot find them.
+
+When you change a dependency in `stripe-ruby-mock.gemspec`, update every lockfile:
+
+```sh
+for gemfile in gemfiles/*/Gemfile; do BUNDLE_GEMFILE="$gemfile" bundle lock; done
+```
+
+To run the tests against one Stripe version, set `BUNDLE_GEMFILE`, for example `BUNDLE_GEMFILE=gemfiles/stripe_15/Gemfile bundle exec rspec`.
 
 ## Copyright
 
